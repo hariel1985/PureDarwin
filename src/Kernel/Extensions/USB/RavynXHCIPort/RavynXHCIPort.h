@@ -179,6 +179,12 @@ private:
     UInt32                 fPolledEvents;
     UInt32                 fTornEvents;
     uint64_t               fLastIntrTime;
+    // the microframe count last given out, when, and the index's wrap events so far, with fEventLock held
+    UInt64                 fMicroframes;
+    uint64_t               fMicroframesTime;
+    UInt64                 fMicroframeWraps;
+    UInt64 microframeCount();
+    void noteMicroframes(UInt64 count);
 
     // IOUSBController-shaped view of this port, backing IOUSBDevice/IOUSBInterface for slots
     // enumerateSlotDevice() doesn't handle as hub or mass storage (see RavynXHCIUSBBus)
@@ -471,6 +477,7 @@ public:
                          IOUSBIsocFrame *frames, IOUSBCompletion *completion);
     // the controller's microframe index, a 14-bit counter of 125 us steps
     UInt32 microframeIndex();
+    UInt64 frameNumber();
 private:
 
     // set the slot context Hub/NumberOfPorts/TTT via Configure Endpoint (only the A0 flag) so the xHC

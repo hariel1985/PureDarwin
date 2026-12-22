@@ -60,6 +60,7 @@
 #define XHCI_USBCMD_RS    (1U << 0)  // run/stop
 #define XHCI_USBCMD_HCRST (1U << 1)  // host controller reset
 #define XHCI_USBCMD_INTE  (1U << 2)  // interrupter enable
+#define XHCI_USBCMD_EWE   (1U << 10) // MFINDEX wrap event enable
 
 #define XHCI_USBSTS_HCH   (1U << 0)  // HC halted
 #define XHCI_USBSTS_HSE   (1U << 2)  // host system error
@@ -114,6 +115,7 @@
 #define XHCI_SP_PORT_COUNT(dw2)    (((dw2) >> 8) & 0xFF)
 
 #define XHCI_RT_MFINDEX    0x00   // microframe index, 14 bits
+#define XHCI_MFINDEX_MASK 0x3fffULL  // 14 bits of 125 us microframes
 // runtime registers (BAR0 + RTSOFF)
 #define XHCI_RT_IR0        0x20   // interrupter register set 0
 #define XHCI_IR_IMAN       0x00
@@ -177,6 +179,7 @@ enum {
     TRB_TYPE_TRANSFER_EVENT   = 32,
     TRB_TYPE_CMD_COMPLETION   = 33,
     TRB_TYPE_PORT_STATUS_CHG  = 34,
+    TRB_TYPE_MFINDEX_WRAP     = 39,
 };
 
 // completion codes (event TRB status[31:24])

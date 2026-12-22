@@ -46,7 +46,7 @@ public:
                             void *frameList, USBDeviceAddress address, Endpoint *endpoint,
                             IOUSBCompletion *completion, UInt32 updateFrequency) APPLE_KEXT_OVERRIDE;
     // the bus frame, for class drivers that pace themselves against it
-    virtual UInt64 GetFrameNumber();
+    virtual UInt64 GetFrameNumber() APPLE_KEXT_OVERRIDE;
 
     virtual IOReturn UIMReadWrite(IOMemoryDescriptor *buffer, USBDeviceAddress address,
                                    Endpoint *endpoint, bool isWrite, UInt32 length, UInt32 *done) APPLE_KEXT_OVERRIDE;

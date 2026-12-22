@@ -74,10 +74,9 @@ IOReturn RavynXHCIUSBBus::IsocIO(IOMemoryDescriptor *buffer, UInt64 frameStart, 
     return IsocIO(buffer, frameStart, numFrames, frameList, address, endpoint, completion);
 }
 
-// full-speed frames are eight microframes
 UInt64 RavynXHCIUSBBus::GetFrameNumber()
 {
-    return fPort->microframeIndex() >> 3;
+    return fPort->frameNumber();
 }
 
 IOReturn RavynXHCIUSBBus::UIMAbortPipe(USBDeviceAddress address, Endpoint *endpoint)

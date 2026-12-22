@@ -850,8 +850,10 @@ bool RavynXHCIPort::start(IOService *provider)
     XHCI_Log("checkpoint after CONFIG write: USBCMD=%08x USBSTS=%08x",
             opRead32(XHCI_USBCMD), opRead32(XHCI_USBSTS));
 
-    // run
-    opWrite32(XHCI_USBCMD, opRead32(XHCI_USBCMD) | XHCI_USBCMD_RS);
+    // run, with an event each time the microframe index wraps: for the frame number
+    fMicroframeWraps = 0;
+    noteMicroframes(0);
+    opWrite32(XHCI_USBCMD, opRead32(XHCI_USBCMD) | XHCI_USBCMD_RS | XHCI_USBCMD_EWE);
     XHCI_Log("checkpoint after RS write: USBCMD=%08x USBSTS=%08x",
             opRead32(XHCI_USBCMD), opRead32(XHCI_USBSTS));
 
@@ -1290,7 +1292,7 @@ void RavynXHCIPort::serviceEventRing(bool fromInterrupt)
 {
     // sole event ring consumer: files each completion into the per-(slot,DCI) table or the command
     // slot, so concurrent waiters never discard each other's events
-    bool portChange = false, filed = false;
+    bool portChange = false, filed = false, wrapped = false;
     UInt32 consumed = 0;
 
     IOLockLock(fEventLock);
@@ -1348,6 +1350,9 @@ void RavynXHCIPort::serviceEventRing(bool fromInterrupt)
         } else if (type == TRB_TYPE_PORT_STATUS_CHG) {
             XHCI_Log("port status change event, port %u", (UInt32)(evParam >> 24) & 0xff);
             portChange = true;
+        } else if (type == TRB_TYPE_MFINDEX_WRAP) {
+            fMicroframeWraps++;
+            wrapped = true;
         }
 
         fEventRingDequeue++;
@@ -1356,6 +1361,7 @@ void RavynXHCIPort::serviceEventRing(bool fromInterrupt)
         UInt64 newErdp = fEventRingMem->getPhysicalAddress() + fEventRingDequeue * sizeof(XHCITRB);
         rtWrite64(XHCI_RT_IR0 + XHCI_IR_ERDP, (newErdp & ~0xFULL) | XHCI_ERDP_EHB);
     }
+    if (wrapped) noteMicroframes(microframeCount());
     if (fromInterrupt) fIntrEvents += consumed;
     else fPolledEvents += consumed;
     // a poll can drain the event an interrupt was raised for before the controller sets EHB, and
@@ -3873,7 +3879,49 @@ void RavynXHCIPort::releaseEndpoint(BulkEndpoint *be)
 
 UInt32 RavynXHCIPort::microframeIndex()
 {
-    return rtRead32(XHCI_RT_MFINDEX) & 0x3fff;
+    return rtRead32(XHCI_RT_MFINDEX) & XHCI_MFINDEX_MASK;
+}
+
+// fEventLock held. the microframes since the controller started: the least count that has the index's 14 bits
+// and is below neither the last count nor the wrap events seen. a wrap shows in the index first and its event
+// may come late, so the count never goes back and never runs ahead
+UInt64 RavynXHCIPort::microframeCount()
+{
+    UInt32 mf = microframeIndex();
+    // the index restarts with a reset: a halted controller keeps its last count
+    if (fQuiesced || (opRead32(XHCI_USBSTS) & XHCI_USBSTS_HCH))
+        return fMicroframes;
+    UInt64 least = fMicroframeWraps * (XHCI_MFINDEX_MASK + 1);
+    if (least < fMicroframes)
+        least = fMicroframes;
+    return least + ((mf - least) & XHCI_MFINDEX_MASK);
+}
+
+void RavynXHCIPort::noteMicroframes(UInt64 count)
+{
+    fMicroframes = count;
+    fMicroframesTime = mach_absolute_time();
+}
+
+// the 64-bit frame number, 0 at the controller start. each wrap event notes the count, so with no reader for
+// several wraps none is lost. a count over half a wrap behind the clock may lack an event still on its way:
+// that is waited for, up to 20 ms. it takes fEventLock and may sleep, so thread context only
+UInt64 RavynXHCIPort::frameNumber()
+{
+    for (int tries = 0; ; tries++) {
+        serviceEventRing(false);
+        IOLockLock(fEventLock);
+        UInt64 count = microframeCount(), ns;
+        absolutetime_to_nanoseconds(mach_absolute_time() - fMicroframesTime, &ns);
+        bool behind = ns / 125000 > count - fMicroframes + (XHCI_MFINDEX_MASK + 1) / 2;
+        if (!behind || tries >= 20 || fQuiesced || (opRead32(XHCI_USBSTS) & XHCI_USBSTS_HCH)) {
+            noteMicroframes(count);
+            IOLockUnlock(fEventLock);
+            return count >> 3;
+        }
+        IOLockUnlock(fEventLock);
+        IOSleep(1);
+    }
 }
 
 // endpoint context for isochronous (xhci 1.2 6.2.3): no error count, the interval is a power of two

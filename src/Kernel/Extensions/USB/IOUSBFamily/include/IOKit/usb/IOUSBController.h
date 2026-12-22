@@ -97,6 +97,10 @@ private:
                       IOUSBCompletion *completion, IOByteCount reqCount, bool isWrite);
 
 public:
+    /* The bus frame (1 ms) count. xHCI: 64 bits, counted from the controller start, it
+     * never goes back and stays as it is once the controller halts; UHCI: the 11-bit
+     * frame index; EHCI and OHCI: not kept yet, 0. Thread context only: it may sleep. */
+    virtual UInt64 GetFrameNumber() = 0;
 
     /* Fetch the device + every configuration descriptor over the control
      * pipe (address must already be addressed/ready for control transfers)
