@@ -733,7 +733,7 @@
     let
       packages = {
         inherit (self) foundation corefoundation coregraphics coretext quartzcore corevideo applicationservices coreservices
-          windowserver iokit libobjc audiotoolbox appFrameworks cocoa carbon coredata iosurface onyx2d security
+          windowserver iokit libobjc audiotoolbox appFrameworks coremidi cocoa carbon coredata iosurface onyx2d security
           systemConfiguration diskArbitration;
         openglFramework = self.openglFrameworkNox;
         metalObjc = self.metalObjcPdNox;

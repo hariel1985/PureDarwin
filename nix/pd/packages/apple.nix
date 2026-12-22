@@ -31,7 +31,6 @@
                     VideoToolbox = ../../../src/Frameworks/VideoToolbox;
                     AVFoundation = ../../../src/Frameworks/AVFoundation;
                     MediaPlayer = ../../../src/Frameworks/MediaPlayer;
-                    CoreMIDI = ../../../src/Frameworks/CoreMIDI;
                     AuthenticationServices = ../../../src/Frameworks/AuthenticationServices;
                     LocalAuthentication = ../../../src/Frameworks/LocalAuthentication;
                     CoreLocation = ../../../src/Frameworks/CoreLocation;
@@ -217,6 +216,7 @@
   coreaudiod = callPackage ../../pkgs/apple/coreaudiod.nix { };
   crashreporterd = callPackage ../../pkgs/apple/crashreporterd.nix { };
   crashtest = callPackage ../../pkgs/apple/crashtest.nix { };
+  coremidi = callPackage ../../pkgs/apple/coremidi.nix { };
   coredata = callPackage ../../pkgs/apple/coredata.nix {
     src = ../../../src/Frameworks/CoreData;
     appleSdk = pkgs.appleSdk;

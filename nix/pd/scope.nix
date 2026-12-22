@@ -19,7 +19,7 @@ let
   needsFrameworkBuild = [ "appkit-sdk/default.nix" "appkit-sdk/check.nix" ];
   # the part of app-frameworks a recipe uses, so that a new export in the rest does not rebuild it. All of it without an entry
   usesAppFrameworks = {
-    "apps/wine.nix" = [ "ApplicationServices" "CoreMIDI" "ModelIO" ];
+    "apps/wine.nix" = [ "ApplicationServices" "ModelIO" ];
     "apps/ffmpeg.nix" = [ "CoreMedia" "VideoToolbox" ];
     "apps/sdl2.nix" = [ "AVFoundation" "CoreMedia" ];
     "ladybird/qt6.nix" = [ "Accelerate" "ApplicationServices" "ColorSync" "ImageIO" "ModelIO" "UniformTypeIdentifiers" ];

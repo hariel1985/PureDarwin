@@ -43,7 +43,7 @@
 # screen capture), with CoreMedia time values, type identifiers, ImageIO over CoreGraphics and ModelIO
 let
   frameworks = [ "CoreMedia" "UniformTypeIdentifiers" "ImageIO" "UserNotifications" "ScreenCaptureKit" "GameKit" "ModelIO"
-    "VideoToolbox" "AVFoundation" "MediaPlayer" "CoreMIDI" "AuthenticationServices" "LocalAuthentication" "CoreLocation"
+    "VideoToolbox" "AVFoundation" "MediaPlayer" "AuthenticationServices" "LocalAuthentication" "CoreLocation"
     "Vision" "ServiceManagement" "IOBluetooth" "Accessibility" "AddressBook" "GSS" "ColorSync" "WebKit"
     "GameController" "ForceFeedback" "OpenAL" "CoreHaptics" "Accelerate" "AVFAudio" "CoreBluetooth" "CoreImage" "CoreMediaIO" "CoreML"
     "CoreWLAN" "CryptoTokenKit" "MediaAccessibility" "ImageCaptureCore" "Network" "OpenDirectory" "SafariServices" "SecurityInterface" "QuickLookUI"
@@ -171,8 +171,6 @@ let
     # calendars the system does not keep, no access is granted
     $CC $CFLAGS -x objective-c -c ${srcs.EventKit}/EventKit.m -o EventKit.o
     $CC $LDFLAGS $(fw EventKit) EventKit.o -lCoreGraphics -lFoundation -lCoreFoundation -lobjc -lSystem -o EventKit
-    $CC $CFLAGS -c ${srcs.CoreMIDI}/CoreMIDI.c -o CoreMIDI.o
-    $CC $LDFLAGS $(fw CoreMIDI) CoreMIDI.o -lCoreFoundation -lSystem -o CoreMIDI
     ${lib.concatMapStringsSep "\n" (f: ''
       $CC $CFLAGS -x objective-c -c ${srcs.${f}}/${f}.m -o ${f}.o
       $CC $LDFLAGS $(fw ${f}) ${f}.o -lFoundation -lCoreFoundation -lobjc -lSystem -o ${f}

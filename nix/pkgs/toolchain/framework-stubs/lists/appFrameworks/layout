@@ -72,11 +72,6 @@ link	System/Library/Frameworks/CoreLocation.framework/Headers	Versions/Current/H
 lib	System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation	CoreLocation
 header	System/Library/Frameworks/CoreLocation.framework/Versions/A/Headers/CoreLocation.h	src:Frameworks/CoreLocation/CoreLocation.h
 link	System/Library/Frameworks/CoreLocation.framework/Versions/Current	A
-link	System/Library/Frameworks/CoreMIDI.framework/CoreMIDI	Versions/Current/CoreMIDI
-link	System/Library/Frameworks/CoreMIDI.framework/Headers	Versions/Current/Headers
-lib	System/Library/Frameworks/CoreMIDI.framework/Versions/A/CoreMIDI	CoreMIDI
-header	System/Library/Frameworks/CoreMIDI.framework/Versions/A/Headers/CoreMIDI.h	src:Frameworks/CoreMIDI/CoreMIDI.h
-link	System/Library/Frameworks/CoreMIDI.framework/Versions/Current	A
 link	System/Library/Frameworks/CoreML.framework/CoreML	Versions/Current/CoreML
 lib	System/Library/Frameworks/CoreML.framework/Versions/A/CoreML	CoreML
 link	System/Library/Frameworks/CoreML.framework/Versions/Current	A

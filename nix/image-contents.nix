@@ -517,6 +517,7 @@ let
     pcmplay = pd.pcmplay;
     coreaudiod = pd.coreaudiod;
     crashreporterd = pd.crashreporterd;
+    coremidi = pd.coremidi;
     carbon = pd.carbon;
     iosurface = pd.iosurface;
     iokit = pd.iokit;
@@ -1798,6 +1799,7 @@ let
           pd.pcmplay
           pd.coreaudiod
           pd.crashreporterd
+          pd.coremidi
           pd.carbon
           pd.iosurface
           pd.security

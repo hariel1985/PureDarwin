@@ -57,6 +57,7 @@
 , applicationservices ? null
 , audiotoolbox ? null
 , appFrameworks ? null
+, coremidi ? null
 , iosurface ? null
 , metalObjc ? null
 , openglFramework ? null
@@ -143,7 +144,7 @@ let
   # every framework winemac.drv and winecoreaudio.drv name, from the PD package that builds it
   pdFrameworkPackages = lib.optionals enableMac [
     foundation appkit carbon corevideo quartzcore coregraphics coretext applicationservices
-    audiotoolbox appFrameworks iosurface metalObjc openglFramework cocoa coredata
+    audiotoolbox appFrameworks coremidi iosurface metalObjc openglFramework cocoa coredata
   ];
   # With linkStubs the six system frameworks come from stubs (headers and export lists), so a change to their code does
   # not rebuild Wine. The PD frameworks winemac links re-export the built ones by install name, so with winemac the
