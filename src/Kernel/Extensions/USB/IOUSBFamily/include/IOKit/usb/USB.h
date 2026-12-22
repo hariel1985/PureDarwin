@@ -136,17 +136,18 @@ typedef struct IOUSBCompletionWithTimeStamp {
     void *parameter;
 } IOUSBCompletionWithTimeStamp;
 
+// a program's frame list reaches the user client as it is: the same fields as in the IOKit framework's header
 typedef struct {
-    UInt16   frStatus;
+    IOReturn frStatus;
     UInt16   frReqCount;
     UInt16   frActCount;
 } IOUSBIsocFrame;
 
 typedef struct {
-    UInt64   frTimeStamp;
-    UInt16   frStatus;
+    IOReturn frStatus;
     UInt16   frReqCount;
     UInt16   frActCount;
+    UInt64   frTimeStamp;
 } IOUSBLowLatencyIsocFrame;
 
 typedef IOUSBCompletion IOUSBIsocCompletion;

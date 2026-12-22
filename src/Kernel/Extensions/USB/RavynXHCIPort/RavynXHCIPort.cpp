@@ -3558,12 +3558,6 @@ IOReturn RavynXHCIPort::submitBulk(UInt32 slotId, UInt8 epNum, bool in, IOMemory
     return kIOReturnSuccess;
 }
 
-// IOUSBIsocFrame stores only the low 16 bits of an IOReturn.
-static UInt16 isochFrameStatus(IOReturn status)
-{
-    return (UInt16)status;
-}
-
 // called from serviceEventRing with fEventLock held
 bool RavynXHCIPort::recordBulkEvent(UInt32 slot, UInt32 dci, UInt64 param, UInt32 status)
 {
@@ -3581,8 +3575,8 @@ bool RavynXHCIPort::recordBulkEvent(UInt32 slot, UInt32 dci, UInt64 param, UInt3
 
                 td.frames[f].frActCount = (!okCC || residual > req) ? 0 : (UInt16)(req - residual);
                 // short and missed-service frames still count, the stream goes on
-                td.frames[f].frStatus = isochFrameStatus(okCC ? kIOReturnSuccess :
-                    cc == kIsochMissedService ? kIOReturnUnderrun : kIOReturnIOError);
+                td.frames[f].frStatus = okCC ? kIOReturnSuccess :
+                    cc == kIsochMissedService ? kIOReturnUnderrun : kIOReturnIOError;
                 td.trbPhys[f] = 0;
                 if (f + 1 == td.numFrames) {
                     // Only the last frame has IOC. Earlier frames without events completed in full.
@@ -4087,7 +4081,7 @@ IOReturn RavynXHCIPort::submitIsoch(UInt32 slotId, UInt8 epNum, bool in, IOMemor
         UInt32 n = frames[f].frReqCount;
         bool last = (f + 1 == numFrames);
         frames[f].frActCount = 0;
-        frames[f].frStatus = isochFrameStatus(kIOReturnNotReady);
+        frames[f].frStatus = kIOReturnNotReady;
         td.trbPhys[f] = be->ringMem->getPhysicalAddress() + (UInt64)be->enqueue * sizeof(XHCITRB);
         // the TD's packets in bursts (xhci 1.2 4.11.2.3): burst count less one, and the last burst's packets less one
         UInt32 packets = be->maxPkt ? (n + be->maxPkt - 1) / be->maxPkt : 1, per = be->maxBurst + 1u;
@@ -4126,14 +4120,14 @@ void RavynXHCIPort::deliverIsochCompletions(UInt32 slot, UInt32 dci)
         UInt32 moved = 0, offset = 0;
         IOReturn ret = td.aborted ? kIOReturnAborted : kIOReturnSuccess;
         for (UInt32 f = 0; f < td.numFrames; f++) {
-            if (td.aborted && td.frames[f].frStatus == isochFrameStatus(kIOReturnNotReady))
-                td.frames[f].frStatus = isochFrameStatus(kIOReturnAborted);
+            if (td.aborted && td.frames[f].frStatus == kIOReturnNotReady)
+                td.frames[f].frStatus = kIOReturnAborted;
             if (in && td.frames[f].frActCount) {
                 dmaFlush((UInt8 *)td.bounce->getBytesNoCopy() + offset, td.frames[f].frActCount);
                 td.client->writeBytes(offset, (UInt8 *)td.bounce->getBytesNoCopy() + offset, td.frames[f].frActCount);
             }
             if (!td.aborted && td.frames[f].frStatus != kIOReturnSuccess &&
-                td.frames[f].frStatus != isochFrameStatus(kIOReturnUnderrun))
+                td.frames[f].frStatus != kIOReturnUnderrun)
                 ret = kIOReturnIOError;
             moved += td.frames[f].frActCount;
             offset += td.frames[f].frReqCount;

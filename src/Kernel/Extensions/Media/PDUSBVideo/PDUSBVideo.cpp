@@ -397,7 +397,7 @@ void PDUSBVideo::completionsReady(OSObject *owner, IOInterruptEventSource *sourc
             UInt32 offset = 0;
             for (UInt32 k = 0; k < self->fPackets; k++) {
                 IOUSBIsocFrame *f = &t->frames[k];
-                if ((f->frStatus == kIOReturnSuccess || f->frStatus == (UInt16)kIOReturnUnderrun) && f->frActCount)
+                if ((f->frStatus == kIOReturnSuccess || f->frStatus == kIOReturnUnderrun) && f->frActCount)
                     UVCAssemblerPacket(&self->fAssembler, data + offset, f->frActCount);
                 offset += f->frReqCount;
             }
